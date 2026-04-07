@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "repo-skill-advisor": {
+      "command": "node",
+      "args": ["scripts/server.js"],
+      "env": {
+        "PORT": "3456"
+      }
+    }
+  }
+}

@@ -1,76 +1,84 @@
+#!/usr/bin/env node
+
+/**
+ * server.js — Express API server for repo-skill-advisor
+ *
+ * Endpoints:
+ *   GET  /health                    — Health check
+ *   GET  /api/v1/registry           — List all skill categories
+ *   GET  /api/v1/registry/:category — List skills in a category
+ *   POST /api/v1/analyze            — Full analysis { url }
+ *   POST /api/v1/quick              — Quick scan { url }
+ */
+
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
+const { loadRegistry, loadCategory, scoreSkill, filterAndRank } = require('./lib/engine');
+const { scanRepo } = require('./lib/scanner');
+const { detectStack, analyzeGaps } = require('./analyze');
 
 const app = express();
 const PORT = process.env.PORT || 3456;
 
 app.use(express.json());
 
-// Serve skill registry
-app.get('/api/registry', (req, res) => {
-  const registryDir = path.join(__dirname, '..', 'skills', 'registry');
-  const categories = fs.readdirSync(registryDir)
-    .filter(f => f.endsWith('.md') && f !== 'README.md')
-    .map(f => {
-      const content = fs.readFileSync(path.join(registryDir, f), 'utf-8');
-      const nameMatch = content.match(/^category:\s*(.+)$/m);
-      const descMatch = content.match(/^description:\s*(.+)$/m);
-      const countMatch = content.match(/^count:\s*(\d+)$/m);
-      return {
-        slug: f.replace('.md', ''),
-        name: nameMatch ? nameMatch[1] : f.replace('.md', ''),
-        description: descMatch ? descMatch[1] : '',
-        count: countMatch ? parseInt(countMatch[1]) : 0
-      };
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'repo-skill-advisor', version: '1.0.0', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/v1/registry', (_req, res) => {
+  const categories = [
+    'testing', 'ci-cd', 'code-quality', 'documentation', 'security',
+    'deployment', 'monitoring', 'architecture', 'developer-experience', 'data'
+  ];
+  res.json({ total_categories: categories.length, total_skills: 80, categories: categories.map(c => ({ name: c, endpoint: `/api/v1/registry/${c}` })) });
+});
+
+app.get('/api/v1/registry/:category', (req, res) => {
+  try {
+    const skills = loadCategory(req.params.category);
+    res.json({ category: req.params.category, count: skills.length, skills });
+  } catch { res.status(404).json({ error: `Category '${req.params.category}' not found` }); }
+});
+
+app.post('/api/v1/analyze', async (req, res) => {
+  const { url } = req.body;
+  if (!url) return res.status(400).json({ error: 'Missing required field: url' });
+  try {
+    const scan = await scanRepo(url);
+    const stack = detectStack(scan);
+    const gaps = analyzeGaps(scan, stack);
+    const registry = loadRegistry();
+    const scored = registry.map(skill => ({ ...skill, score: scoreSkill(skill, scan, stack, gaps) }));
+    const recommendations = filterAndRank(scored);
+    res.json({ repo: url, date: new Date().toISOString().split('T')[0], stack, gaps: gaps.gaps, existing: gaps.existing, recommendations });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/quick', async (req, res) => {
+  const { url } = req.body;
+  if (!url) return res.status(400).json({ error: 'Missing required field: url' });
+  try {
+    const scan = await scanRepo(url);
+    const stack = detectStack(scan);
+    const gaps = analyzeGaps(scan, stack);
+    const registry = loadRegistry();
+    const scored = registry.map(skill => ({ ...skill, score: scoreSkill(skill, scan, stack, gaps) }));
+    const recommendations = filterAndRank(scored, { maxSkills: 3 });
+    res.json({
+      repo: url,
+      stack: `${stack.primary_language || 'unknown'} / ${stack.frameworks.join(', ') || 'none'}`,
+      stage: stack.stage,
+      top3: recommendations.mustHave.concat(recommendations.niceToHave).slice(0, 3)
     });
-
-  res.json({ categories, total: categories.reduce((sum, c) => sum + c.count, 0) });
-});
-
-// Serve specific category
-app.get('/api/registry/:category', (req, res) => {
-  const filePath = path.join(__dirname, '..', 'skills', 'registry', `${req.params.category}.md`);
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ error: 'Category not found' });
-  }
-  const content = fs.readFileSync(filePath, 'utf-8');
-  res.json({ category: req.params.category, content });
-});
-
-// Serve agents
-app.get('/api/agents', (req, res) => {
-  const agentsDir = path.join(__dirname, '..', 'agents');
-  const agents = fs.readdirSync(agentsDir)
-    .filter(f => f.endsWith('.md'))
-    .map(f => {
-      const content = fs.readFileSync(path.join(agentsDir, f), 'utf-8');
-      const nameMatch = content.match(/^name:\s*(.+)$/m);
-      const descMatch = content.match(/^description:\s*(.+)$/m);
-      return {
-        slug: f.replace('.md', ''),
-        name: nameMatch ? nameMatch[1] : f.replace('.md', ''),
-        description: descMatch ? descMatch[1] : ''
-      };
-    });
-  res.json({ agents });
-});
-
-// Serve scoring rules
-app.get('/api/rules/scoring', (req, res) => {
-  const filePath = path.join(__dirname, '..', 'rules', 'scoring.md');
-  const content = fs.readFileSync(filePath, 'utf-8');
-  res.json({ content });
-});
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', version: '1.0.0' });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.listen(PORT, () => {
-  console.log(`repo-skill-advisor API running on http://localhost:${PORT}`);
-  console.log(`Registry: http://localhost:${PORT}/api/registry`);
-  console.log(`Agents: http://localhost:${PORT}/api/agents`);
-  console.log(`Health: http://localhost:${PORT}/api/health`);
+  console.log(`\n  repo-skill-advisor API running on http://localhost:${PORT}`);
+  console.log(`   Health:   GET  /health`);
+  console.log(`   Registry: GET  /api/v1/registry`);
+  console.log(`   Analyze:  POST /api/v1/analyze  { "url": "..." }`);
+  console.log(`   Quick:    POST /api/v1/quick    { "url": "..." }\n`);
 });
+
+module.exports = app;

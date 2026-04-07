@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API Server",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/server.js",
+      "env": { "PORT": "3456" },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/run-all.js",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Analyze Repo",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/analyze.js",
+      "args": ["https://github.com/user/repo"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Validate Registry",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/validate-registry.js",
+      "console": "integratedTerminal"
+    }
+  ]
+}

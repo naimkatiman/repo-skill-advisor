@@ -1,18 +1,49 @@
 {
   "name": "repo-skill-advisor",
   "version": "1.0.0",
-  "description": "Precision skill recommendation engine for GitHub repositories",
+  "description": "Precision skill recommendation engine for GitHub repositories. Analyzes any repo and returns high-value, repo-specific skill recommendations.",
   "main": "scripts/analyze.js",
   "scripts": {
     "analyze": "node scripts/analyze.js",
     "daily": "node scripts/daily.js",
     "test": "node tests/run-all.js",
     "serve": "node scripts/server.js",
-    "validate": "node tests/validate-registry.js"
+    "validate": "node tests/validate-registry.js",
+    "start": "node scripts/server.js"
   },
-  "keywords": ["skills", "github", "recommendation", "analysis", "claude"],
+  "keywords": [
+    "skills",
+    "github",
+    "recommendation",
+    "analysis",
+    "claude",
+    "claude-code",
+    "plugin",
+    "mcp",
+    "developer-tools"
+  ],
   "author": "naimkatiman",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/naimkatiman/repo-skill-advisor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/naimkatiman/repo-skill-advisor/issues"
+  },
+  "homepage": "https://github.com/naimkatiman/repo-skill-advisor#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "scripts/",
+    "skills/",
+    "agents/",
+    "rules/",
+    "templates/",
+    "hooks/",
+    ".claude/"
+  ],
   "dependencies": {
     "express": "^4.21.0"
   }

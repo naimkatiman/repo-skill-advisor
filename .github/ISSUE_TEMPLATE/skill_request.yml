@@ -1,0 +1,49 @@
+name: Skill Request
+description: Request a new skill for the registry
+title: "[Skill]: "
+labels: ["skill-request"]
+body:
+  - type: input
+    id: skill-name
+    attributes:
+      label: Skill Name
+      placeholder: e.g., playwright-setup
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - testing
+        - ci-cd
+        - code-quality
+        - documentation
+        - security
+        - deployment
+        - monitoring
+        - architecture
+        - developer-experience
+        - data
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      placeholder: Describe the specific problem this skill addresses
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence Signals
+      description: How would an agent detect that a repo needs this skill?
+      placeholder: e.g., "no playwright config, web app with forms"
+    validations:
+      required: true
+  - type: input
+    id: stacks
+    attributes:
+      label: Target Stacks
+      placeholder: e.g., typescript, python, all

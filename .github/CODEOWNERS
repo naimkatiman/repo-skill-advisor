@@ -1,0 +1,8 @@
+# Default owner
+* @naimkatiman
+
+# Skill registry — changes need careful review
+skills/registry/ @naimkatiman
+
+# Scoring rules — changes affect all recommendations
+rules/ @naimkatiman
