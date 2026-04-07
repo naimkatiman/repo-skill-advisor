@@ -1,0 +1,19 @@
+{
+  "name": "repo-skill-advisor",
+  "version": "1.0.0",
+  "description": "Precision skill recommendation engine for GitHub repositories",
+  "main": "scripts/analyze.js",
+  "scripts": {
+    "analyze": "node scripts/analyze.js",
+    "daily": "node scripts/daily.js",
+    "test": "node tests/run-all.js",
+    "serve": "node scripts/server.js",
+    "validate": "node tests/validate-registry.js"
+  },
+  "keywords": ["skills", "github", "recommendation", "analysis", "claude"],
+  "author": "naimkatiman",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
