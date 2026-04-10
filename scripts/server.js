@@ -12,9 +12,10 @@
  */
 
 const express = require('express');
-const { loadRegistry, loadCategory, scoreSkill, filterAndRank } = require('./lib/engine');
+const { loadRegistry, loadAllSkills, loadCategory, scoreSkill, filterAndRank } = require('./lib/engine');
 const { scanRepo } = require('./lib/scanner');
 const { detectStack, analyzeGaps } = require('./analyze');
+const { discoverFromEndpoint, loadEndpoints } = require('./lib/discovery');
 
 const app = express();
 const PORT = process.env.PORT || 3456;
@@ -40,6 +41,19 @@ app.get('/api/v1/registry/:category', (req, res) => {
   } catch { res.status(404).json({ error: `Category '${req.params.category}' not found` }); }
 });
 
+app.get('/api/v1/discovery/endpoints', (_req, res) => {
+  res.json({ endpoints: loadEndpoints() });
+});
+
+app.post('/api/v1/discovery/probe', async (req, res) => {
+  const { url } = req.body;
+  if (!url) return res.status(400).json({ error: 'Missing required field: url' });
+  try {
+    const skills = await discoverFromEndpoint(url);
+    res.json({ endpoint: url, discovered: skills.length, skills });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.post('/api/v1/analyze', async (req, res) => {
   const { url } = req.body;
   if (!url) return res.status(400).json({ error: 'Missing required field: url' });
@@ -47,7 +61,7 @@ app.post('/api/v1/analyze', async (req, res) => {
     const scan = await scanRepo(url);
     const stack = detectStack(scan);
     const gaps = analyzeGaps(scan, stack);
-    const registry = loadRegistry();
+    const registry = await loadAllSkills();
     const scored = registry.map(skill => ({ ...skill, score: scoreSkill(skill, scan, stack, gaps) }));
     const recommendations = filterAndRank(scored);
     res.json({ repo: url, date: new Date().toISOString().split('T')[0], stack, gaps: gaps.gaps, existing: gaps.existing, recommendations });
@@ -61,7 +75,7 @@ app.post('/api/v1/quick', async (req, res) => {
     const scan = await scanRepo(url);
     const stack = detectStack(scan);
     const gaps = analyzeGaps(scan, stack);
-    const registry = loadRegistry();
+    const registry = await loadAllSkills();
     const scored = registry.map(skill => ({ ...skill, score: scoreSkill(skill, scan, stack, gaps) }));
     const recommendations = filterAndRank(scored, { maxSkills: 3 });
     res.json({
@@ -76,9 +90,11 @@ app.post('/api/v1/quick', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`\n  repo-skill-advisor API running on http://localhost:${PORT}`);
   console.log(`   Health:   GET  /health`);
-  console.log(`   Registry: GET  /api/v1/registry`);
-  console.log(`   Analyze:  POST /api/v1/analyze  { "url": "..." }`);
-  console.log(`   Quick:    POST /api/v1/quick    { "url": "..." }\n`);
+  console.log(`   Registry:  GET  /api/v1/registry`);
+  console.log(`   Analyze:   POST /api/v1/analyze            { "url": "..." }`);
+  console.log(`   Quick:     POST /api/v1/quick              { "url": "..." }`);
+  console.log(`   Discovery: GET  /api/v1/discovery/endpoints`);
+  console.log(`   Probe:     POST /api/v1/discovery/probe    { "url": "..." }\n`);
 });
 
 module.exports = app;

@@ -225,6 +225,88 @@ test('renderReport quick is concise', () => {
 });
 
 // ─────────────────────────────────────────
+// Discovery Tests
+// ─────────────────────────────────────────
+
+console.log('\n  Discovery Tests\n');
+
+const { verifyDigest, parseFrontmatter, normalizeSkill, discoverSkills } = require('../scripts/lib/discovery');
+const { loadAllSkills } = require('../scripts/lib/engine');
+
+test('verifyDigest validates correct SHA-256', () => {
+  const content = 'hello world';
+  const hash = require('crypto').createHash('sha256').update(content).digest('hex');
+  assert(verifyDigest(content, `sha256:${hash}`), 'Should verify correct digest');
+});
+
+test('verifyDigest rejects incorrect SHA-256', () => {
+  assert(!verifyDigest('hello world', 'sha256:0000000000000000000000000000000000000000000000000000000000000000'), 'Should reject wrong digest');
+});
+
+test('verifyDigest passes when no digest provided', () => {
+  assert(verifyDigest('anything', null), 'Should pass with no digest');
+  assert(verifyDigest('anything', ''), 'Should pass with empty digest');
+});
+
+test('parseFrontmatter extracts YAML fields', () => {
+  const content = '---\nname: test-skill\ndescription: A test\nstacks: [typescript, python]\n---\n# Body';
+  const fm = parseFrontmatter(content);
+  assertEqual(fm.name, 'test-skill');
+  assertEqual(fm.description, 'A test');
+  assert(Array.isArray(fm.stacks), 'stacks should be array');
+  assert(fm.stacks.includes('typescript'), 'stacks should include typescript');
+  assert(fm.stacks.includes('python'), 'stacks should include python');
+});
+
+test('parseFrontmatter returns empty for no frontmatter', () => {
+  const fm = parseFrontmatter('# Just a heading\nNo frontmatter here');
+  assert(Object.keys(fm).length === 0, 'Should return empty object');
+});
+
+test('normalizeSkill maps fields to internal schema', () => {
+  const entry = { name: 'ext-skill', description: 'External skill', content_url: 'https://example.com/skill.md' };
+  const fm = { display: 'External Skill', category: 'testing', stacks: ['typescript'], stages: ['build'], complexity: 'beginner', solves: 'Missing tests' };
+  const skill = normalizeSkill(entry, fm);
+  assertEqual(skill.name, 'ext-skill');
+  assertEqual(skill.display, 'External Skill');
+  assertEqual(skill.category, 'testing');
+  assertEqual(skill.complexity, 'beginner');
+  assertEqual(skill.solves, 'Missing tests');
+  assert(skill.stacks.includes('typescript'), 'Should have typescript stack');
+  assertEqual(skill.source, 'external');
+});
+
+test('normalizeSkill uses defaults for missing fields', () => {
+  const skill = normalizeSkill({ name: 'minimal', description: 'Minimal skill' }, {});
+  assertEqual(skill.category, 'external');
+  assert(skill.stacks.includes('all'), 'Default stacks should be [all]');
+  assert(skill.stages.includes('build'), 'Default stages should be [build]');
+  assertEqual(skill.complexity, 'intermediate');
+});
+
+test('discoverSkills returns empty for no endpoints', async () => {
+  const skills = await discoverSkills([]);
+  assertEqual(skills.length, 0);
+});
+
+test('discoverSkills handles unreachable endpoint gracefully', async () => {
+  const skills = await discoverSkills(['https://this-domain-does-not-exist-12345.invalid']);
+  assertEqual(skills.length, 0);
+});
+
+test('loadAllSkills returns local skills when no endpoints configured', async () => {
+  const skills = await loadAllSkills([]);
+  assert(skills.length >= 70, `Expected >= 70 local skills, got ${skills.length}`);
+});
+
+test('loadAllSkills deduplicates by name (local wins)', async () => {
+  // With no external endpoints, should return exactly local registry
+  const local = loadRegistry();
+  const all = await loadAllSkills([]);
+  assertEqual(all.length, local.length, 'Should match local count with no endpoints');
+});
+
+// ─────────────────────────────────────────
 // Hooks Tests
 // ─────────────────────────────────────────
 

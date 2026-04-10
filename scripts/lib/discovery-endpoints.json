@@ -1,0 +1,4 @@
+{
+  "endpoints": [],
+  "description": "Add base URLs here. Skills are fetched from {url}/.well-known/agent-skills/index.json per the Cloudflare agent-skills-discovery-rfc spec."
+}

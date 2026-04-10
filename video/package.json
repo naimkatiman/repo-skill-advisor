@@ -1,0 +1,14 @@
+{
+  "name": "repo-skill-advisor-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx DemoVideo out/demo.mp4",
+    "render:gif": "remotion render src/index.jsx DemoVideo out/demo.gif --image-format png"
+  },
+  "dependencies": {
+    "remotion": "^4.0.0",
+    "@remotion/cli": "^4.0.0"
+  }
+}

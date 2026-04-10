@@ -21,13 +21,13 @@ async function main() {
 
   const { detectStack, analyzeGaps } = require('./analyze');
   const { scanRepo } = require('./lib/scanner');
-  const { loadRegistry, scoreSkill, filterAndRank } = require('./lib/engine');
+  const { loadAllSkills, scoreSkill, filterAndRank } = require('./lib/engine');
   const { renderReport } = require('./lib/renderer');
 
   const scan = await scanRepo(REPO_URL);
   const stack = detectStack(scan);
   const gaps = analyzeGaps(scan, stack);
-  const registry = loadRegistry();
+  const registry = await loadAllSkills();
   const scored = registry.map(skill => ({
     ...skill, score: scoreSkill(skill, scan, stack, gaps)
   }));

@@ -6,7 +6,7 @@
  */
 
 const path = require('path');
-const { loadRegistry, scoreSkill, filterAndRank } = require('./lib/engine');
+const { loadAllSkills, scoreSkill, filterAndRank } = require('./lib/engine');
 const { scanRepo } = require('./lib/scanner');
 const { renderReport } = require('./lib/renderer');
 const { runHook } = require('./lib/hooks');
@@ -33,8 +33,8 @@ async function main() {
   console.log('  [3/6] Analyzing capability gaps...');
   const gaps = analyzeGaps(scan, stack);
 
-  console.log('  [4/6] Matching skills from registry...');
-  const registry = loadRegistry();
+  console.log('  [4/6] Matching skills from registry + discovery...');
+  const registry = await loadAllSkills();
   const scored = registry.map(skill => ({
     ...skill,
     score: scoreSkill(skill, scan, stack, gaps)

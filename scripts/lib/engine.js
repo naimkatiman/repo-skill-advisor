@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { discoverSkills, loadEndpoints } = require('./discovery');
 
 const REGISTRY_DIR = path.join(__dirname, '..', '..', 'skills', 'registry');
 const MUST_HAVE_THRESHOLD = 42;
@@ -252,8 +253,32 @@ function filterAndRank(scoredSkills, options = {}) {
   return { mustHave, niceToHave, skipped };
 }
 
+/**
+ * Load all skills: local registry + external discovery endpoints
+ * Local skills win on name conflicts (deduplication)
+ */
+async function loadAllSkills(endpoints) {
+  const local = loadRegistry();
+  const eps = endpoints || loadEndpoints();
+  if (eps.length === 0) return local;
+
+  const external = await discoverSkills(eps);
+  if (external.length === 0) return local;
+
+  // Deduplicate: local wins
+  const localNames = new Set(local.map(s => s.name));
+  const merged = [...local];
+  for (const skill of external) {
+    if (!localNames.has(skill.name)) {
+      merged.push(skill);
+    }
+  }
+  return merged;
+}
+
 module.exports = {
   loadRegistry,
+  loadAllSkills,
   loadCategory,
   parseSkillFile,
   scoreSkill,

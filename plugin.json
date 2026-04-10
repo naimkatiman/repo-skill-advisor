@@ -1,0 +1,39 @@
+{
+  "name": "repo-skill-advisor",
+  "version": "1.0.0",
+  "description": "Precision skill recommendation engine for GitHub repositories. 80 skills, 10 categories, 7 agents, 6-axis scoring. Analyzes any repo and returns max 5 high-value, evidence-backed skill recommendations.",
+  "author": {
+    "name": "naimkatiman",
+    "url": "https://github.com/naimkatiman"
+  },
+  "homepage": "https://github.com/naimkatiman/repo-skill-advisor",
+  "repository": "https://github.com/naimkatiman/repo-skill-advisor.git",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "recommendations",
+    "github",
+    "analysis",
+    "claude-code",
+    "plugin",
+    "mcp",
+    "scoring",
+    "developer-tools",
+    "repo-analysis"
+  ],
+  "agents": [
+    "./agents/repo-scanner.md",
+    "./agents/stack-detector.md",
+    "./agents/gap-analyzer.md",
+    "./agents/skill-matcher.md",
+    "./agents/language-analyzer.md",
+    "./agents/config-analyzer.md",
+    "./agents/report-generator.md"
+  ],
+  "skills": [
+    "./skills/"
+  ],
+  "commands": [
+    "./commands/"
+  ]
+}
