@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["scripts/server.js"],
       "port": 3456
+    },
+    {
+      "name": "asset-server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "reports/assets", "-l", "3457", "--no-clipboard"],
+      "port": 3457
     }
   ]
 }

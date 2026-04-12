@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 800px; height: 450px;
+    background: #0d1117;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e6edf3;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    width: 760px; height: 410px;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 28px 32px;
+    position: relative;
+    background: linear-gradient(145deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+    box-shadow: 0 0 60px rgba(31,111,235,0.08), 0 0 120px rgba(35,134,54,0.05);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, #238636, #2ea043);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+  .title { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .subtitle { font-size: 13px; color: #8b949e; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .date {
+    position: absolute; top: 28px; right: 32px;
+    color: #8b949e; font-size: 13px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stats {
+    display: flex;
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(22,27,34,0.8);
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideUp 0.5s ease forwards;
+  }
+  .stat:nth-child(1) { animation-delay: 0.3s; }
+  .stat:nth-child(2) { animation-delay: 0.6s; }
+  .stat:nth-child(3) { animation-delay: 0.9s; }
+  .stat-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #58a6ff;
+    line-height: 1;
+  }
+  .stat-value.green { color: #3fb950; }
+  .stat-value.orange { color: #d29922; }
+  .stat-label {
+    font-size: 11px;
+    color: #8b949e;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+  .changes {
+    margin-top: 14px;
+  }
+  .change {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #21262d;
+    opacity: 0;
+    animation: fadeIn 0.4s ease forwards;
+  }
+  .change:last-child { border-bottom: none; }
+  .change:nth-child(1) { animation-delay: 1.2s; }
+  .change:nth-child(2) { animation-delay: 1.5s; }
+  .change:nth-child(3) { animation-delay: 1.8s; }
+  .check-icon {
+    width: 22px; height: 22px;
+    background: linear-gradient(135deg, #238636, #2ea043);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+  }
+  .change-text { font-size: 14px; font-weight: 500; }
+  .change-tag {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .change-tag.security {
+    background: #da36361a;
+    color: #f85149;
+    border: 1px solid #da363633;
+  }
+  .change-tag.reliability {
+    background: #1f6feb1a;
+    color: #58a6ff;
+    border: 1px solid #1f6feb33;
+  }
+  .change-tag.testing {
+    background: #d299221a;
+    color: #d29922;
+    border: 1px solid #d2992233;
+  }
+  .footer {
+    position: absolute;
+    bottom: 20px;
+    left: 32px;
+    right: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+    animation: fadeIn 0.4s ease forwards;
+    animation-delay: 2.2s;
+  }
+  .repo-url {
+    font-size: 13px;
+    color: #58a6ff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #23863622, #2ea04322);
+    color: #3fb950;
+    border: 1px solid #23863644;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  @keyframes slideUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo">
+      <i data-lucide="scan-search" style="width:22px;height:22px;"></i>
+    </div>
+    <div>
+      <div class="title">repo-skill-advisor</div>
+      <div class="subtitle">
+        <i data-lucide="activity" style="width:14px;height:14px;color:#3fb950;"></i>
+        Daily Improvement Report
+      </div>
+    </div>
+  </div>
+  <div class="date">
+    <i data-lucide="calendar" style="width:14px;height:14px;"></i>
+    Apr 12, 2026
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-icon"><i data-lucide="check-circle-2" style="width:20px;height:20px;color:#3fb950;"></i></div>
+      <div class="stat-value green">39/39</div>
+      <div class="stat-label">Tests Passing</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon"><i data-lucide="flask-conical" style="width:20px;height:20px;color:#58a6ff;"></i></div>
+      <div class="stat-value">+6</div>
+      <div class="stat-label">New Tests</div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon"><i data-lucide="shield-check" style="width:20px;height:20px;color:#d29922;"></i></div>
+      <div class="stat-value orange">0</div>
+      <div class="stat-label">SSRF Vectors</div>
+    </div>
+  </div>
+
+  <div class="changes">
+    <div class="change">
+      <div class="check-icon"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+      <div class="change-text">GitHub URL validation middleware</div>
+      <div class="change-tag security"><i data-lucide="shield-alert" style="width:12px;height:12px;"></i> security</div>
+    </div>
+    <div class="change">
+      <div class="check-icon"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+      <div class="change-text">Centralized Express error handler</div>
+      <div class="change-tag reliability"><i data-lucide="server" style="width:12px;height:12px;"></i> reliability</div>
+    </div>
+    <div class="change">
+      <div class="check-icon"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+      <div class="change-text">Safe module imports (require.main guards)</div>
+      <div class="change-tag testing"><i data-lucide="test-tubes" style="width:12px;height:12px;"></i> testing</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="repo-url">
+      <i data-lucide="github" style="width:16px;height:16px;"></i>
+      github.com/naimkatiman/repo-skill-advisor
+    </div>
+    <div class="badge">
+      <i data-lucide="trophy" style="width:14px;height:14px;"></i>
+      ALL GAPS CLOSED
+    </div>
+  </div>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
