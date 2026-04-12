@@ -320,6 +320,48 @@ test('runHook returns context for missing hook', async () => {
 });
 
 // ─────────────────────────────────────────
+// Server Tests (URL validation + error handling)
+// ─────────────────────────────────────────
+
+console.log('\n  Server Tests\n');
+
+const { validateGitHubUrl } = require('../scripts/server');
+
+test('validateGitHubUrl accepts valid GitHub URL', () => {
+  const result = validateGitHubUrl('https://github.com/user/repo');
+  assert(result !== null, 'Should return parsed result');
+  assertEqual(result.owner, 'user');
+  assertEqual(result.repo, 'repo');
+});
+
+test('validateGitHubUrl accepts URL with .git suffix', () => {
+  const result = validateGitHubUrl('https://github.com/user/repo.git');
+  assert(result !== null, 'Should return parsed result');
+  assertEqual(result.repo, 'repo');
+});
+
+test('validateGitHubUrl rejects non-GitHub URL', () => {
+  const result = validateGitHubUrl('https://gitlab.com/user/repo');
+  assertEqual(result, null, 'Should reject non-GitHub URL');
+});
+
+test('validateGitHubUrl rejects URL missing repo', () => {
+  const result = validateGitHubUrl('https://github.com/user');
+  assertEqual(result, null, 'Should reject URL with only owner');
+});
+
+test('validateGitHubUrl rejects empty input', () => {
+  assertEqual(validateGitHubUrl(''), null);
+  assertEqual(validateGitHubUrl(null), null);
+  assertEqual(validateGitHubUrl(undefined), null);
+});
+
+test('validateGitHubUrl rejects non-URL strings', () => {
+  assertEqual(validateGitHubUrl('not-a-url'), null);
+  assertEqual(validateGitHubUrl('ftp://github.com/user/repo'), null);
+});
+
+// ─────────────────────────────────────────
 // Results
 // ─────────────────────────────────────────
 

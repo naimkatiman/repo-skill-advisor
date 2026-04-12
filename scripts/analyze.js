@@ -13,7 +13,7 @@ const { runHook } = require('./lib/hooks');
 
 const REPO_URL = process.argv[2];
 
-if (!REPO_URL) {
+if (require.main === module && !REPO_URL) {
   console.error('Usage: node scripts/analyze.js <github-repo-url>');
   console.error('Example: node scripts/analyze.js https://github.com/user/repo');
   process.exit(1);
@@ -153,5 +153,7 @@ function analyzeGaps(scan, stack) {
   return { gaps, existing };
 }
 
-main().catch(err => { console.error('Analysis failed:', err.message); process.exit(1); });
+if (require.main === module) {
+  main().catch(err => { console.error('Analysis failed:', err.message); process.exit(1); });
+}
 module.exports = { detectStack, analyzeGaps };
