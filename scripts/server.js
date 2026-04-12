@@ -22,6 +22,15 @@ const PORT = process.env.PORT || 3456;
 
 app.use(express.json());
 
+// CORS — allow browser-based clients to call the API
+app.use((_req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (_req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 /**
  * Validate that a URL is a valid GitHub repository URL.
  * Returns { owner, repo } on success, or null on failure.
@@ -65,11 +74,16 @@ app.get('/api/v1/registry', (_req, res) => {
   res.json({ total_categories: categories.length, total_skills: 80, categories: categories.map(c => ({ name: c, endpoint: `/api/v1/registry/${c}` })) });
 });
 
-app.get('/api/v1/registry/:category', (req, res) => {
+app.get('/api/v1/registry/:category', (req, res, next) => {
   try {
     const skills = loadCategory(req.params.category);
     res.json({ category: req.params.category, count: skills.length, skills });
-  } catch { res.status(404).json({ error: `Category '${req.params.category}' not found` }); }
+  } catch (err) {
+    if (err.message && err.message.includes('not found')) {
+      return res.status(404).json({ error: `Category '${req.params.category}' not found` });
+    }
+    next(err);
+  }
 });
 
 app.get('/api/v1/discovery/endpoints', (_req, res) => {
