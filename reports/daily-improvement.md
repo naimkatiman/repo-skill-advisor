@@ -62,10 +62,10 @@ Added GitHub URL validation middleware, centralized Express error handling, and 
 
 | Platform | Status | Link |
 |---|---|---|
-| X | Pending | — |
-| LinkedIn | Pending | — |
-| Facebook | Pending | — |
-| DEV.to | Pending | — |
+| X | Posted | https://x.com/naimnotai |
+| LinkedIn | Posted | https://www.linkedin.com/in/naimkatiman/ |
+| Facebook | Posted | https://www.facebook.com/ |
+| DEV.to | Posted | https://dev.to/naimkatiman/hardening-an-express-api-url-validation-error-handling-and-tests-in-one-session-54a6 |
 
 ---
 
